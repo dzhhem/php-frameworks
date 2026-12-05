@@ -26,12 +26,13 @@ final class UserController extends AbstractController
     }
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
     #[Route('/users', name: 'get_users', methods: [Request::METHOD_GET])]
-    public function getUsers(): JsonResponse
+    public function getUsers(Request $request): JsonResponse
     {
-        $users = $this->entityManager->getRepository(User::class)->findAll();
+        $users = $this->entityManager->getRepository(User::class)->findByQuery($request->query->all());
 
         return $this->json(['data' => $users], Response::HTTP_OK);
     }

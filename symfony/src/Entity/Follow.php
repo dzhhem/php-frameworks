@@ -2,10 +2,11 @@
 
 namespace App\Entity;
 
+use App\Repository\FollowRepository;
 use Doctrine\ORM\Mapping as ORM;
 use JsonSerializable;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: FollowRepository::class)]
 #[ORM\Table(name: 'follows')]
 #[ORM\UniqueConstraint(columns: ['follower_id', 'following_id'])]
 class Follow implements JsonSerializable
