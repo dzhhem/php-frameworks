@@ -6,11 +6,17 @@ use App\Repository\UserRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use JsonSerializable;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'users')]
-class User implements JsonSerializable
+class User implements JsonSerializable, UserInterface, PasswordAuthenticatedUserInterface
 {
+    public const ROLE_CLIENT = 'ROLE_CLIENT';
+    public const ROLE_MANAGER = 'ROLE_MANAGER';
+    public const ROLE_ADMIN = 'ROLE_ADMIN';
+
     #[ORM\Id, ORM\GeneratedValue, ORM\Column]
     private ?int $id = null;
 
@@ -22,6 +28,12 @@ class User implements JsonSerializable
 
     #[ORM\Column(length: 255)]
     private ?string $password = null;
+
+    /**
+     * @var list<string>
+     */
+    #[ORM\Column(type: 'json', options: ['default' => '[]'])]
+    private array $roles = [];
 
     #[ORM\Column]
     private DateTimeImmutable $createdAt;
@@ -97,6 +109,42 @@ class User implements JsonSerializable
     }
 
     /**
+     * Every user is at least a client, extra roles are stored in the db.
+     *
+     * @return list<string>
+     */
+    public function getRoles(): array
+    {
+        return array_values(array_unique([...$this->roles, self::ROLE_CLIENT]));
+    }
+
+    /**
+     * @param list<string> $roles
+     * @return static
+     */
+    public function setRoles(array $roles): static
+    {
+        $this->roles = $roles;
+
+        return $this;
+    }
+
+    /**
+     * @return string
+     */
+    public function getUserIdentifier(): string
+    {
+        return (string) $this->email;
+    }
+
+    /**
+     * @return void
+     */
+    public function eraseCredentials(): void
+    {
+    }
+
+    /**
      * @return DateTimeImmutable|null
      */
     public function getCreatedAt(): ?DateTimeImmutable
@@ -124,6 +172,7 @@ class User implements JsonSerializable
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
+            'roles' => $this->getRoles(),
             'created_at' => $this->createdAt->format(DATE_ATOM),
         ];
     }

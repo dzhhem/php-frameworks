@@ -10,7 +10,9 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+#[Route('/api')]
 final class PostController extends AbstractController {
     public function __construct(private EntityManagerInterface $entityManager)
     {
@@ -31,6 +33,7 @@ final class PostController extends AbstractController {
      * @return JsonResponse
      */
     #[Route('/posts', name: 'get_posts', methods: [Request::METHOD_GET])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function getPosts(Request $request): JsonResponse
     {
         $posts = $this->entityManager->getRepository(Post::class)->findByQuery($request->query->all());
@@ -43,6 +46,7 @@ final class PostController extends AbstractController {
      * @return JsonResponse
      */
     #[Route('/posts/{id}', name: 'get_post_item', requirements: ['id' => '\d+'], methods: [Request::METHOD_GET])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function getPostItem(int $id): JsonResponse
     {
         $post = $this->entityManager->getRepository(Post::class)->find($id);
@@ -58,6 +62,7 @@ final class PostController extends AbstractController {
      * @return JsonResponse
      */
     #[Route('/posts', name: 'create_post', methods: [Request::METHOD_POST])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function createPost(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true) ?? [];
@@ -88,6 +93,7 @@ final class PostController extends AbstractController {
      * @return JsonResponse
      */
     #[Route('/posts/{id}', name: 'update_post', requirements: ['id' => '\d+'], methods: [Request::METHOD_PATCH])]
+    #[IsGranted(User::ROLE_MANAGER)]
     public function updatePost(int $id, Request $request): JsonResponse
     {
         $post = $this->entityManager->getRepository(Post::class)->find($id);
@@ -114,6 +120,7 @@ final class PostController extends AbstractController {
      * @return JsonResponse
      */
     #[Route('/posts/{id}', name: 'delete_post', requirements: ['id' => '\d+'], methods: [Request::METHOD_DELETE])]
+    #[IsGranted(User::ROLE_ADMIN)]
     public function deletePost(int $id): JsonResponse
     {
         $post = $this->entityManager->getRepository(Post::class)->find($id);

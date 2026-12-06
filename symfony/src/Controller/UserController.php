@@ -9,7 +9,9 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+#[Route('/api')]
 final class UserController extends AbstractController
 {
     public function __construct(private EntityManagerInterface $entityManager)
@@ -30,6 +32,7 @@ final class UserController extends AbstractController
      * @return JsonResponse
      */
     #[Route('/users', name: 'get_users', methods: [Request::METHOD_GET])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function getUsers(Request $request): JsonResponse
     {
         $users = $this->entityManager->getRepository(User::class)->findByQuery($request->query->all());
@@ -42,6 +45,7 @@ final class UserController extends AbstractController
      * @return JsonResponse
      */
     #[Route('/users/{id}', name: 'get_user_item', requirements: ['id' => '\d+'], methods: [Request::METHOD_GET])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function getUserItem(int $id): JsonResponse
     {
         $user = $this->entityManager->getRepository(User::class)->find($id);
@@ -57,6 +61,7 @@ final class UserController extends AbstractController
      * @return JsonResponse
      */
     #[Route('/users', name: 'create_user', methods: [Request::METHOD_POST])]
+    #[IsGranted(User::ROLE_ADMIN)]
     public function createUser(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true) ?? [];
@@ -72,7 +77,8 @@ final class UserController extends AbstractController
         $user = (new User())
             ->setName($data['name'])
             ->setEmail($data['email'])
-            ->setPassword(password_hash($data['password'], PASSWORD_DEFAULT));
+            ->setPassword(password_hash($data['password'], PASSWORD_DEFAULT))
+            ->setRoles($data['roles'] ?? []);
 
         $this->entityManager->persist($user);
         $this->entityManager->flush();
@@ -86,6 +92,7 @@ final class UserController extends AbstractController
      * @return JsonResponse
      */
     #[Route('/users/{id}', name: 'update_user', requirements: ['id' => '\d+'], methods: [Request::METHOD_PATCH])]
+    #[IsGranted(User::ROLE_ADMIN)]
     public function updateUser(int $id, Request $request): JsonResponse
     {
         $user = $this->entityManager->getRepository(User::class)->find($id);
@@ -107,6 +114,9 @@ final class UserController extends AbstractController
         if (isset($data['password'])) {
             $user->setPassword(password_hash($data['password'], PASSWORD_DEFAULT));
         }
+        if (isset($data['roles'])) {
+            $user->setRoles($data['roles']);
+        }
 
         $this->entityManager->flush();
 
@@ -118,6 +128,7 @@ final class UserController extends AbstractController
      * @return JsonResponse
      */
     #[Route('/users/{id}', name: 'delete_user', requirements: ['id' => '\d+'], methods: [Request::METHOD_DELETE])]
+    #[IsGranted(User::ROLE_ADMIN)]
     public function deleteUser(int $id): JsonResponse
     {
         $user = $this->entityManager->getRepository(User::class)->find($id);
