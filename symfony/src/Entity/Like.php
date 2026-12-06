@@ -2,10 +2,11 @@
 
 namespace App\Entity;
 
+use App\Repository\LikeRepository;
 use Doctrine\ORM\Mapping as ORM;
 use JsonSerializable;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: LikeRepository::class)]
 #[ORM\Table(name: 'likes')]
 #[ORM\UniqueConstraint(columns: ['user_id', 'post_id'])]
 class Like implements JsonSerializable

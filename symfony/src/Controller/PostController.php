@@ -27,12 +27,13 @@ final class PostController extends AbstractController {
     }
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
     #[Route('/posts', name: 'get_posts', methods: [Request::METHOD_GET])]
-    public function getPosts(): JsonResponse
+    public function getPosts(Request $request): JsonResponse
     {
-        $posts = $this->entityManager->getRepository(Post::class)->findAll();
+        $posts = $this->entityManager->getRepository(Post::class)->findByQuery($request->query->all());
 
         return $this->json(['data' => $posts], Response::HTTP_OK);
     }

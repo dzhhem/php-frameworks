@@ -28,12 +28,13 @@ final class CommentController extends AbstractController {
     }
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
     #[Route('/comments', name: 'get_comments', methods: [Request::METHOD_GET])]
-    public function getComments(): JsonResponse
+    public function getComments(Request $request): JsonResponse
     {
-        $comments = $this->entityManager->getRepository(Comment::class)->findAll();
+        $comments = $this->entityManager->getRepository(Comment::class)->findByQuery($request->query->all());
 
         return $this->json(['data' => $comments], Response::HTTP_OK);
     }

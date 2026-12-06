@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Concerns\HasQueryFilters;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -16,7 +17,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, HasQueryFilters, Notifiable;
+
+    /**
+     * @var array<string, string>
+     */
+    protected array $queryFilters = [
+        'id' => 'exact',
+        'name' => 'like',
+        'email' => 'like',
+        'email_verified_at' => 'range',
+        'created_at' => 'range',
+        'updated_at' => 'range',
+    ];
 
     /**
      * Get the attributes that should be cast.

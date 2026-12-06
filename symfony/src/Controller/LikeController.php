@@ -28,12 +28,13 @@ final class LikeController extends AbstractController {
     }
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
     #[Route('/likes', name: 'get_likes', methods: [Request::METHOD_GET])]
-    public function getLikes(): JsonResponse
+    public function getLikes(Request $request): JsonResponse
     {
-        $likes = $this->entityManager->getRepository(Like::class)->findAll();
+        $likes = $this->entityManager->getRepository(Like::class)->findByQuery($request->query->all());
 
         return $this->json(['data' => $likes], Response::HTTP_OK);
     }

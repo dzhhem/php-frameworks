@@ -27,12 +27,13 @@ final class FollowController extends AbstractController {
     }
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
     #[Route('/follows', name: 'get_follows', methods: [Request::METHOD_GET])]
-    public function getFollows(): JsonResponse
+    public function getFollows(Request $request): JsonResponse
     {
-        $follows = $this->entityManager->getRepository(Follow::class)->findAll();
+        $follows = $this->entityManager->getRepository(Follow::class)->findByQuery($request->query->all());
 
         return $this->json(['data' => $follows], Response::HTTP_OK);
     }
