@@ -22,11 +22,14 @@ class CommentController extends Controller
     }
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
-    public function getComments(): JsonResponse
+    public function getComments(Request $request): JsonResponse
     {
-        return response()->json(['data' => Comment::all()], Response::HTTP_OK);
+        $comments = Comment::filter($request->query())->paginateByQuery($request->query())->get();
+
+        return response()->json(['data' => $comments], Response::HTTP_OK);
     }
 
     /**

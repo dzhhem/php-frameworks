@@ -21,11 +21,14 @@ class FollowController extends Controller
     }
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
-    public function getFollows(): JsonResponse
+    public function getFollows(Request $request): JsonResponse
     {
-        return response()->json(['data' => Follow::all()], Response::HTTP_OK);
+        $follows = Follow::filter($request->query())->paginateByQuery($request->query())->get();
+
+        return response()->json(['data' => $follows], Response::HTTP_OK);
     }
 
     /**

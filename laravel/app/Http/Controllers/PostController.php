@@ -21,11 +21,14 @@ class PostController extends Controller
     }
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
-    public function getPosts(): JsonResponse
+    public function getPosts(Request $request): JsonResponse
     {
-        return response()->json(['data' => Post::all()], Response::HTTP_OK);
+        $posts = Post::filter($request->query())->paginateByQuery($request->query())->get();
+
+        return response()->json(['data' => $posts], Response::HTTP_OK);
     }
 
     /**

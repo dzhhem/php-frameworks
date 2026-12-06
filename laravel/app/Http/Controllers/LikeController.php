@@ -22,11 +22,14 @@ class LikeController extends Controller
     }
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
-    public function getLikes(): JsonResponse
+    public function getLikes(Request $request): JsonResponse
     {
-        return response()->json(['data' => Like::all()], Response::HTTP_OK);
+        $likes = Like::filter($request->query())->paginateByQuery($request->query())->get();
+
+        return response()->json(['data' => $likes], Response::HTTP_OK);
     }
 
     /**

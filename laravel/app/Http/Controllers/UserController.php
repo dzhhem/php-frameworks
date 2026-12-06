@@ -20,11 +20,14 @@ class UserController extends Controller
     }
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
-    public function getUsers(): JsonResponse
+    public function getUsers(Request $request): JsonResponse
     {
-        return response()->json(['data' => User::all()], Response::HTTP_OK);
+        $users = User::filter($request->query())->paginateByQuery($request->query())->get();
+
+        return response()->json(['data' => $users], Response::HTTP_OK);
     }
 
     /**
