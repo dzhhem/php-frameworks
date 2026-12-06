@@ -11,7 +11,9 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+#[Route('/api')]
 final class LikeController extends AbstractController {
     public function __construct(private EntityManagerInterface $entityManager)
     {
@@ -32,6 +34,7 @@ final class LikeController extends AbstractController {
      * @return JsonResponse
      */
     #[Route('/likes', name: 'get_likes', methods: [Request::METHOD_GET])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function getLikes(Request $request): JsonResponse
     {
         $likes = $this->entityManager->getRepository(Like::class)->findByQuery($request->query->all());
@@ -44,6 +47,7 @@ final class LikeController extends AbstractController {
      * @return JsonResponse
      */
     #[Route('/likes/{id}', name: 'get_like_item', requirements: ['id' => '\d+'], methods: [Request::METHOD_GET])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function getLikeItem(int $id): JsonResponse
     {
         $like = $this->entityManager->getRepository(Like::class)->find($id);
@@ -59,6 +63,7 @@ final class LikeController extends AbstractController {
      * @return JsonResponse
      */
     #[Route('/likes', name: 'create_like', methods: [Request::METHOD_POST])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function createLike(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true) ?? [];
@@ -96,6 +101,7 @@ final class LikeController extends AbstractController {
      * @return JsonResponse
      */
     #[Route('/likes/{id}', name: 'update_like', requirements: ['id' => '\d+'], methods: [Request::METHOD_PATCH])]
+    #[IsGranted(User::ROLE_MANAGER)]
     public function updateLike(int $id, Request $request): JsonResponse
     {
         $like = $this->entityManager->getRepository(Like::class)->find($id);
@@ -128,6 +134,7 @@ final class LikeController extends AbstractController {
      * @return JsonResponse
      */
     #[Route('/likes/{id}', name: 'delete_like', requirements: ['id' => '\d+'], methods: [Request::METHOD_DELETE])]
+    #[IsGranted(User::ROLE_ADMIN)]
     public function deleteLike(int $id): JsonResponse
     {
         $like = $this->entityManager->getRepository(Like::class)->find($id);

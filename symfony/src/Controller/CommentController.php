@@ -11,7 +11,9 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+#[Route('/api')]
 final class CommentController extends AbstractController {
     public function __construct(private EntityManagerInterface $entityManager)
     {
@@ -32,6 +34,7 @@ final class CommentController extends AbstractController {
      * @return JsonResponse
      */
     #[Route('/comments', name: 'get_comments', methods: [Request::METHOD_GET])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function getComments(Request $request): JsonResponse
     {
         $comments = $this->entityManager->getRepository(Comment::class)->findByQuery($request->query->all());
@@ -44,6 +47,7 @@ final class CommentController extends AbstractController {
      * @return JsonResponse
      */
     #[Route('/comments/{id}', name: 'get_comment_item', requirements: ['id' => '\d+'], methods: [Request::METHOD_GET])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function getCommentItem(int $id): JsonResponse
     {
         $comment = $this->entityManager->getRepository(Comment::class)->find($id);
@@ -59,6 +63,7 @@ final class CommentController extends AbstractController {
      * @return JsonResponse
      */
     #[Route('/comments', name: 'create_comment', methods: [Request::METHOD_POST])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function createComment(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true) ?? [];
@@ -93,6 +98,7 @@ final class CommentController extends AbstractController {
      * @return JsonResponse
      */
     #[Route('/comments/{id}', name: 'update_comment', requirements: ['id' => '\d+'], methods: [Request::METHOD_PATCH])]
+    #[IsGranted(User::ROLE_MANAGER)]
     public function updateComment(int $id, Request $request): JsonResponse
     {
         $comment = $this->entityManager->getRepository(Comment::class)->find($id);
@@ -116,6 +122,7 @@ final class CommentController extends AbstractController {
      * @return JsonResponse
      */
     #[Route('/comments/{id}', name: 'delete_comment', requirements: ['id' => '\d+'], methods: [Request::METHOD_DELETE])]
+    #[IsGranted(User::ROLE_ADMIN)]
     public function deleteComment(int $id): JsonResponse
     {
         $comment = $this->entityManager->getRepository(Comment::class)->find($id);
