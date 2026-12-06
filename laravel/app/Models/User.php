@@ -11,13 +11,29 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'role'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements JWTSubject
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasQueryFilters, Notifiable;
+
+    public const ROLE_CLIENT = 'client';
+    public const ROLE_MANAGER = 'manager';
+    public const ROLE_ADMIN = 'admin';
+
+    /**
+     * Higher level includes every permission of the lower ones.
+     *
+     * @var array<string, int>
+     */
+    private const ROLE_LEVELS = [
+        self::ROLE_CLIENT => 1,
+        self::ROLE_MANAGER => 2,
+        self::ROLE_ADMIN => 3,
+    ];
 
     /**
      * @var array<string, string>
@@ -26,6 +42,7 @@ class User extends Authenticatable
         'id' => 'exact',
         'name' => 'like',
         'email' => 'like',
+        'role' => 'exact',
         'email_verified_at' => 'range',
         'created_at' => 'range',
         'updated_at' => 'range',
@@ -58,5 +75,30 @@ class User extends Authenticatable
     public function comments(): HasMany
     {
         return $this->hasMany(Comment::class);
+    }
+
+    /**
+     * @param string $role
+     * @return bool
+     */
+    public function hasRoleAtLeast(string $role): bool
+    {
+        return (self::ROLE_LEVELS[$this->role] ?? 0) >= self::ROLE_LEVELS[$role];
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getJWTIdentifier(): mixed
+    {
+        return $this->getKey();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getJWTCustomClaims(): array
+    {
+        return ['role' => $this->role];
     }
 }

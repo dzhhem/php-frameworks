@@ -64,6 +64,7 @@ class UserController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => $data['password'],
+            'role' => $data['role'] ?? User::ROLE_CLIENT,
         ]);
 
         return response()->json(['data' => $user], Response::HTTP_CREATED);
@@ -94,6 +95,9 @@ class UserController extends Controller
         }
         if (isset($data['password'])) {
             $user->password = $data['password'];
+        }
+        if (isset($data['role'])) {
+            $user->role = $data['role'];
         }
 
         $user->save();
